@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Product Listing</title>
+</head>
+<body>
+    <h1>Products</h1>
+
+    <form method="get">
+        <input type="text" name="q" placeholder="Search name or brand" value="{{ query }}">
+        <input type="number" step="0.01" name="min_price" placeholder="Min Price" value="{{ min_price }}">
+        <input type="number" step="0.01" name="max_price" placeholder="Max Price" value="{{ max_price }}">
+        <select name="available">
+            <option value="">All</option>
+            <option value="true" {% if availability == 'true' %}selected{% endif %}>Available</option>
+            <option value="false" {% if availability == 'false' %}selected{% endif %}>Not Available</option>
+        </select>
+        <button type="submit">Search</button>
+    </form>
+
+    <p>Total results: {{ total_results }}</p>
+
+    <ul>
+        {% for product in page_obj %}
+            <li>
+                <strong>{{ product.name }}</strong> - {{ product.brand }} - ${{ product.price }} - 
+                {% if product.is_available %}In Stock{% else %}Out of Stock{% endif %}
+            </li>
+        {% empty %}
+            <li>No products found.</li>
+        {% endfor %}
+    </ul>
+
+    <div>
+        {% if page_obj.has_previous %}
+            <a href="?{% if query %}q={{ query }}&{% endif %}{% if min_price %}min_price={{ min_price }}&{% endif %}{% if max_price %}max_price={{ max_price }}&{% endif %}{% if availability %}available={{ availability }}&{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>
+        {% endif %}
+
+        <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+        {% if page_obj.has_next %}
+            <a href="?{% if query %}q={{ query }}&{% endif %}{% if min_price %}min_price={{ min_price }}&{% endif %}{% if max_price %}max_price={{ max_price }}&{% endif %}{% if availability %}available={{ availability }}&{% endif %}page={{ page_obj.next_page_number }}">Next</a>
+        {% endif %}
+    </div>
+</body>
+</html>
